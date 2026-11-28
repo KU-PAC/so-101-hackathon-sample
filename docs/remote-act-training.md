@@ -111,6 +111,8 @@ scp -r "${REMOTE_HOST}:so101-training/outputs/train/$RUN_NAME/checkpoints/last/p
 
 ローカルの`lerobot/outputs/remote/<RUN_NAME>/pretrained_model/`に保存されます。これでデータ転送・リモート学習・学習済みモデルの取得は完了です。
 
+モデルをGPUサーバーに置いたままロボット側PCから利用する場合は、[リモート推論手順](remote-inference.md)に進んでください。この場合、モデルをロボット側PCへ取得する必要はありません。
+
 ## トラブル時
 
 - **データ読み込み時にHubへアクセスしようとする**: `--dataset.root`が転送したフォルダを指し、その直下に`meta/info.json`があるか確認します。`data/データセット名/データセット名/`のように二重になっていないかも確認してください。
