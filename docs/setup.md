@@ -135,6 +135,8 @@ $env:LEROBOT_VENV_DIR = 'C:\work\lerobot-venv'
 .\scripts\setup_windows.ps1
 ```
 
+Unix版では`LEROBOT_EXTRAS`で追加依存関係を選択できます。通常は既定の`core_scripts,feetech`を使い、[リモート学習用スクリプト](remote-setup.md)では`core_scripts,feetech,training`を使います。
+
 ## 5. SO-101の接続ポートを調べる
 
 組み立ては[公式SO-101ガイド](https://huggingface.co/docs/lerobot/main/so101)を参照してください。leaderは手で動かす入力側、followerは実際の作業を行う出力側です。各アームを固定し、実機に対応した電源を使用します。

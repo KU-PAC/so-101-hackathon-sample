@@ -6,12 +6,13 @@ project_dir="$(cd -- "$script_dir/.." && pwd)"
 cd "$project_dir"
 venv_dir="${LEROBOT_VENV_DIR:-$project_dir/.venv-lerobot}"
 source_dir="${LEROBOT_SOURCE_DIR:-$project_dir/lerobot}"
+lerobot_extras="${LEROBOT_EXTRAS:-core_scripts,feetech}"
 check_only=false
 case "${1:-}" in
     --check-only) check_only=true ;;
     -h|--help)
         echo 'Usage: bash scripts/setup_{linux,macos}.sh [--check-only]'
-        echo 'Optional environment: LEROBOT_SOURCE_DIR, LEROBOT_VENV_DIR'
+        echo 'Optional environment: LEROBOT_SOURCE_DIR, LEROBOT_VENV_DIR, LEROBOT_EXTRAS'
         exit 0 ;;
     '') ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
@@ -82,7 +83,7 @@ if ! $check_only; then
     "$uv_bin" --no-config pip install --python "$python_bin" "${codec_args[@]}" \
         --reinstall-package torchcodec 'torchcodec>=0.12,<0.18'
     "$uv_bin" --no-config pip install --python "$python_bin" \
-        -e "$source_dir[core_scripts,feetech]" 'torch>=2.11,<2.16' 'torchcodec>=0.12,<0.18'
+        -e "$source_dir[$lerobot_extras]" 'torch>=2.11,<2.16' 'torchcodec>=0.12,<0.18'
     "$uv_bin" --no-config pip check --python "$python_bin"
 fi
 
