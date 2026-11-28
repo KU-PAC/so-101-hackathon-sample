@@ -1,0 +1,6 @@
+/.venv/
+/.venv-lerobot/
+/.tools/
+/lerobot/
+__pycache__/
+*.pyc
