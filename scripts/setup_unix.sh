@@ -76,11 +76,13 @@ if ! $check_only; then
         --reinstall-package torch --reinstall-package torchvision \
         'torch>=2.11,<2.16' 'torchvision>=0.26,<0.30'
     # Video decoding stays on CPU independently of the training backend.
-    codec_args=()
+    # Keep the array non-empty: Bash 3.2 (macOS) treats empty arrays as unset
+    # when expanded with nounset enabled.
+    codec_args=(--no-config pip install --python "$python_bin")
     if [[ "$(uname -s)" == Linux ]]; then
-        codec_args=(--index-url https://download.pytorch.org/whl/cpu)
+        codec_args+=(--index-url https://download.pytorch.org/whl/cpu)
     fi
-    "$uv_bin" --no-config pip install --python "$python_bin" "${codec_args[@]}" \
+    "$uv_bin" "${codec_args[@]}" \
         --reinstall-package torchcodec 'torchcodec>=0.12,<0.18'
     "$uv_bin" --no-config pip install --python "$python_bin" \
         -e "$source_dir[$lerobot_extras]" 'torch>=2.11,<2.16' 'torchcodec>=0.12,<0.18'
