@@ -2,11 +2,15 @@
 
 [データ収集](data-collection.md)で保存したフォルダをSSH経由でLinuxサーバーへ転送し、ACTを学習します。[リモート環境構築](remote-setup.md)が完了していることを前提にします。
 
+ローカル側はLinux / macOSのBash / ZshとWindowsのPowerShellを併記します。Windowsでは`ssh`・`scp`が使えるOpenSSHクライアントと、接続に必要な`cloudflared`・SSH設定を準備してください。SSH接続後のリモート側コマンドは、ローカルのOSにかかわらずLinuxサーバーのBashで実行します。変数は現在のシェル内だけで有効なので、新しいターミナルでは再設定してください。
+
 基本コマンドはデータの場所・ACTの選択・実行ステップ数・保存先・Hub送信の無効化だけを指定します。バッチサイズやモデル構成は標準設定を使います。公式資料は[ACT](https://huggingface.co/docs/lerobot/main/act)と[実機データからの学習](https://huggingface.co/docs/lerobot/main/il_robots#train-a-policy)です。リモートでの学習実行は未検証です。
 
 ## 1. データセットを転送する（ローカル）
 
 録画が正常終了し、プロンプトが戻ってから実行してください。次の名前は録画に成功した例です。別のデータを使う場合は、録画時の名前と保存先に合わせて変更します。コマンドはリポジトリルートで実行します。
+
+Linux / macOS:
 
 ```bash
 REMOTE_HOST='<SSH_ALIAS>'
@@ -17,6 +21,17 @@ ssh "$REMOTE_HOST" 'mkdir -p "$HOME/so101-training/data"'
 scp -r "$LOCAL_DATASET_ROOT" "${REMOTE_HOST}:so101-training/data/"
 ```
 
+Windows（PowerShell）:
+
+```powershell
+$RemoteHost = '<SSH_ALIAS>'
+$DatasetName = 'so101_check_20261129_055511'
+$LocalDatasetRoot = "./lerobot/data/$DatasetName"
+
+ssh $RemoteHost 'mkdir -p ~/so101-training/data'
+scp -r $LocalDatasetRoot "${RemoteHost}:so101-training/data/"
+```
+
 データセットのフォルダ全体を転送します。`meta/`、`data/`、`videos/`を分けたり、動画だけを転送したりしないでください。リモートの保存先は`~/so101-training/data/so101_check_20261129_055511/`になります。
 
 データセットと学習結果はHubへ送信しません。Hugging Faceへのログインは不要です。ただし、ACTの標準設定は初回にResNet-18の事前学習済み重みをダウンロードするため、リモートからインターネットへの接続が必要です。
@@ -25,8 +40,16 @@ scp -r "$LOCAL_DATASET_ROOT" "${REMOTE_HOST}:so101-training/data/"
 
 ローカルから接続します。
 
+Linux / macOS:
+
 ```bash
 ssh "$REMOTE_HOST"
+```
+
+Windows（PowerShell）:
+
+```powershell
+ssh $RemoteHost
 ```
 
 リモートで`tmux`を起動し、その中で環境と変数を設定します。
@@ -101,12 +124,24 @@ ls "$OUTPUT_DIR/checkpoints/last/pretrained_model"
 
 取得はローカルの別ターミナルから実行します。`<RUN_NAME>`は、上の`OUTPUT_DIR`の末尾にある`act_YYYYMMDD_HHMMSS`に置き換えてください。
 
+Linux / macOS:
+
 ```bash
 REMOTE_HOST='<SSH_ALIAS>'
 RUN_NAME='<RUN_NAME>'
 mkdir -p "./lerobot/outputs/remote/$RUN_NAME"
 scp -r "${REMOTE_HOST}:so101-training/outputs/train/$RUN_NAME/checkpoints/last/pretrained_model" \
   "./lerobot/outputs/remote/$RUN_NAME/"
+```
+
+Windows（PowerShell）:
+
+```powershell
+$RemoteHost = '<SSH_ALIAS>'
+$RunName = '<RUN_NAME>'
+$LocalOutputDir = "./lerobot/outputs/remote/$RunName"
+New-Item -ItemType Directory -Force -Path $LocalOutputDir | Out-Null
+scp -r "${RemoteHost}:so101-training/outputs/train/$RunName/checkpoints/last/pretrained_model" "$LocalOutputDir/"
 ```
 
 ローカルの`lerobot/outputs/remote/<RUN_NAME>/pretrained_model/`に保存されます。これでデータ転送・リモート学習・学習済みモデルの取得は完了です。
